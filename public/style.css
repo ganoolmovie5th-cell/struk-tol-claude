@@ -111,7 +111,7 @@ input:focus { outline: none; border-color: var(--orange); background: #fff; box-
 /* provider chips */
 .providers { border: none; padding: 0; margin: 0; min-width: 0; }
 .providers legend { font-size: 13px; font-weight: 700; color: #57534e; padding: 0 0 9px; }
-.provider-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.provider-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .prov.all { grid-column: 1 / -1; justify-content: center; background: var(--orange-soft); border-color: transparent; }
 .prov {
   display: flex; align-items: center; gap: 9px;
@@ -121,6 +121,7 @@ input:focus { outline: none; border-color: var(--orange); background: #fff; box-
 }
 .prov > span:not(.op-dot) { margin-right: auto; }
 .prov .prov-one { order: 3; }
+.prov { min-width: 0; }
 .prov:hover { border-color: #d6d0c8; }
 .prov:active { transform: scale(0.97); }
 .prov input { accent-color: var(--orange); width: 16px; height: 16px; margin: 0; }
