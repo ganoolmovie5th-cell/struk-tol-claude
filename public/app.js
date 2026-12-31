@@ -10,7 +10,8 @@ const today = new Date();
 document.getElementById("to").value = iso(today);
 document.getElementById("from").value = iso(new Date(today.getTime() - 30 * 864e5));
 
-function iso(d) { return d.toISOString().slice(0, 10); }
+// tanggal lokal (toISOString memakai UTC: lewat tengah malam WIB tanggalnya mundur sehari)
+function iso(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 function rupiah(v) {
   const n = Number(String(v ?? "").replace(/[^\d]/g, ""));
   return Number.isFinite(n) && n > 0 ? "Rp" + n.toLocaleString("id-ID") : "-";

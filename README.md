@@ -113,3 +113,11 @@ operators/<nama>.mjs     1 file per operator: export { name, fetchStruk }
 ```
 
 Tambah operator: bikin file di `operators/`, export `name` + `fetchStruk(card, from, to)`, daftar di array `OPERATORS` di `aggregate.mjs`. Kalau field barunya beda, tambah entry di `MAPPERS` (`normalize.mjs`).
+
+## QA
+
+```bash
+npm test
+```
+
+Tes: `npm test` (runner bawaan Node). API memvalidasi `card` (15-16 digit), `from`/`to` (`YYYY-MM-DD` valid, awal <= akhir, maksimal 366 hari).

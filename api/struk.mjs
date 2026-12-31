@@ -188,12 +188,28 @@ function mapRow(operatorId, operator, r) {
 
 // batasi tiap operator maksimal N ms — operator yang hang nggak bikin function timeout
 function withTimeout(promise, ms, label) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(`${label}: timeout ${ms}ms`)), ms)),
-  ]);
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label}: timeout ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
-
+// ---------------------------------------------------------------- validation
+const MAX_RANGE_DAYS = 366;
+function realDate(s) {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const t = Date.parse(`${s}T00:00:00Z`);
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === s ? t : null;
+}
+// kembalikan pesan error, atau null kalau rentang valid
+function validateRange(from, to) {
+  const a = realDate(from);
+  const b = realDate(to);
+  if (a == null || b == null) return "Tanggal harus format YYYY-MM-DD yang valid.";
+  if (a > b) return "Tanggal awal tidak boleh setelah tanggal akhir.";
+  if ((b - a) / 864e5 > MAX_RANGE_DAYS) return `Rentang maksimal ${MAX_RANGE_DAYS} hari.`;
+  return null;
+}
 // ---------------------------------------------------------------- handler
 export default async function handler(req, res) {
   // GET /api/providers -> daftar provider + status enabled (buat render checkbox)
@@ -209,8 +225,13 @@ export default async function handler(req, res) {
     res.status(400).json({ error: "Parameter wajib: card, from, to (YYYY-MM-DD)." });
     return;
   }
-  if (!/^\d{15,16}$/.test(card)) {
+  if (typeof card !== "string" || !/^\d{15,16}$/.test(card)) {
     res.status(400).json({ error: "Nomor kartu harus 15-16 digit." });
+    return;
+  }
+  const range = validateRange(from, to);
+  if (range) {
+    res.status(400).json({ error: range });
     return;
   }
 
